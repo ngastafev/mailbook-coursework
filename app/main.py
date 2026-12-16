@@ -7,15 +7,11 @@ from generator import generate_users
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    # Генерация данных при старте, если таблица пуста
-    async for db in get_db():
-        await generate_users(db, count=10000)
-        break # Закрываем сессию после генерации
     yield
 
 app = FastAPI(title="MailBook", lifespan=lifespan)
 
-@app.get("/email/{login}", response_model=UserResponse)
+@app.get("/work_email/{login}", response_model=UserResponse)
 async def get_email(login: str, db: AsyncSession = Depends(get_db)):
     result = await db.execute(select(User).where(User.login == login))
     user = result.scalar_one_or_none()
